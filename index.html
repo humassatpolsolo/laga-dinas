@@ -1262,8 +1262,8 @@ function poseTuju(f) {
 }
 
 /* ---------- PERTANDINGAN ---------- */
-function mulaiLaga(demo) {
-  G.demo = !!demo; if (demo) G.mode = 'dua'; const same = G.sel[0] == G.sel[1]; G.F = [petarung(G.sel[0], 0), petarung(G.sel[1], 1, same)]; G.menang = [0, 0]; G.ronde = 1; pakaiArena(G.ar); layar(demo ? 'judul' : 'laga'); SUARA.laga = !demo;
+function mulaiLaga(demo, lanjutDemo) {
+  G.demo = !!demo; if (demo) G.mode = 'dua'; const same = G.sel[0] == G.sel[1]; G.F = [petarung(G.sel[0], 0), petarung(G.sel[1], 1, same)]; G.menang = [0, 0]; G.ronde = 1; pakaiArena(G.ar); if (!demo) layar('laga'); else if (!lanjutDemo) layar('judul'); SUARA.laga = !demo;
   if (!demo) { ['.l', '.r'].forEach((s, i) => { const f = G.F[i], c = $('.sd' + s + ' .pf').getContext('2d'); c.clearRect(0, 0, 128, 128); c.drawImage(foto[G.sel[i]], 0, 0, 128, 128); $('.sd' + s + ' .nm b').textContent = f.d.n; $('.sd' + s + ' .nm span').textContent = f.d.dinas; }); } mulaiRonde();
 }
 function mulaiRonde() { for (const f of G.F) { kecil(f); const mt = f.mt; Object.assign(f, posisi(f.side), { hp: f.d.hp, hpg: f.d.hp, mt, cdo: 0, tenda: 0, lamb: 0, buf: {}, sub: '' }); f.pose = JSON.parse(JSON.stringify(f.d.poses.guard)); f.I = {}; } G.prj = []; G.waktu = 60 * 60; G.cine = null; G.lambat = 0; $('#sup').className = 'big'; G.arena.sorak = 0; fase(G.demo ? 'main' : 'intro'); if (!G.demo) { umum(G.mode == 'latih' ? 'LATIHAN' : G.menang[0] == 1 && G.menang[1] == 1 ? 'RONDE AKHIR' : 'RONDE ' + G.ronde); SUARA.main('siap'); } }
@@ -1289,7 +1289,7 @@ function tik() {
     if (ka || kb) { akhirRonde(ka && kb ? -1 : ka ? 1 : 0); fase('ko'); G.lambat = 60; G.arena.sorak = 1; if (!G.demo) { umum('K.O.!'); SUARA.main('ko'); } } else if (G.waktu <= 0) { const p = a.hp / a.d.hp, q = b.hp / b.d.hp; akhirRonde(Math.abs(p - q) < .001 ? -1 : p > q ? 0 : 1); fase('ko'); if (!G.demo) { umum('WAKTU HABIS'); SUARA.main('gong'); } }
   } else if (G.fase == 'intro') { if (G.ft == 65) { umum('MULAI!'); SUARA.main('gong'); } if (G.ft == 80) fase('main'); }
   else if (G.fase == 'ko') { if (G.ft == 80) { const w = G.F[G.pmn]; if (w && w.y <= 0) { set(w, 'win'); } const l = G.F[1 - G.pmn]; if (l && l.hp > 0 && l.y <= 0) set(l, 'lose'); if (!G.demo) umum(w ? w.d.n + ' MENANG' : 'SERI', w && w.hp == w.d.hp ? 'Sempurna, tanpa tergores!' : ''); G.arena.sorak = 1; }
-    if (G.ft == 235) { if (G.demo) { G.sel = [0, 1].map(() => ri8()); mulaiLaga(1); } else if (Math.max(...G.menang) >= 2) { fase('akhir'); umum(); menuJeda(true); } else { G.ronde++; mulaiRonde(); } } }
+    if (G.ft == 235) { if (G.demo) { G.sel = [0, 1].map(() => ri8()); mulaiLaga(1, 1); } else if (Math.max(...G.menang) >= 2) { fase('akhir'); umum(); menuJeda(true); } else { G.ronde++; mulaiRonde(); } } }
   if (main && G.ft == 32 && !G.demo) umum();
 }
 const ri8 = () => Math.floor(Math.random() * PETARUNG.length);
