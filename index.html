@@ -918,10 +918,11 @@ SENTUH.mulai();
 </script><script>
 /* LAGA DINAS - main online di dua perangkat
    Kedua perangkat menjalankan pertandingan yang sama dan hanya saling mengirim tombol (lockstep).
-   Sambungan langsung antarperangkat lewat WebRTC; PeerJS hanya mempertemukan keduanya. */
+   Sambungan langsung antarperangkat lewat WebRTC; PeerJS hanya mempertemukan keduanya.
+   Bila jaringan memblokirnya, pesan lewat jalur cadangan (class Relai di bawah). */
 'use strict';
 const NET = {
-  VERSI: 1, PUSTAKA: 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SRI: 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR',
+  VERSI: 2, CADANGAN: ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], relai: [], PUSTAKA: 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SRI: 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR',
   HURUF: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', KUNCI: 'lrudabces',
   peer: null, kon: null, sisi: 0, kode: '', nomor: 0, fr: 0, tunda: 4, benih: 1, lokal: {}, jauh: {}, ping: 0, siapUlang: [0, 0], macet: 0, cek: {},
   aktif() { return G.mode == 'net' && !!this.kon; },
@@ -944,25 +945,26 @@ const NET = {
   },
   async buat() {
     this.gambar('tunggu', 'Membuat ruang...');
-    try { const kode = this.acak(6), p = await this.mulaiPeer('lagadinas-' + kode.toLowerCase()); this.sisi = 0; this.kode = kode; p.on('connection', k => { if (this.kon) { k.on('open', () => { k.send({ t: 'penuh' }); setTimeout(() => k.close(), 400); }); return; } this.pasang(k); }); this.gambar('ruang'); }
+    try { const kode = this.acak(6), p = await this.mulaiPeer('lagadinas-' + kode.toLowerCase()); this.sisi = 0; this.kode = kode; p.on('connection', k => { if (this.kon && this.kon.open) { k.on('open', () => { k.send({ t: 'penuh' }); setTimeout(() => k.close(), 400); }); return; } this.pasang(k); }); this.relai = this.CADANGAN.map(u => { const r = new Relai(u, kode, 0); r.on('masuk', () => this.pasang(r)); return r; }); this.gambar('ruang'); }
     catch (e) { this.gagal(e); }
   },
   async gabung(kode) {
     kode = String(kode || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (kode.length != 6) { this.gambar('awal', 'Kode ruang terdiri dari 6 huruf atau angka.'); return; }
     this.gambar('tunggu', 'Masuk ke ruang ' + kode + '...');
-    try { const p = await this.mulaiPeer(undefined); this.sisi = 1; this.kode = kode; const coba = () => this.pasang(p.connect('lagadinas-' + kode.toLowerCase(), { reliable: true, serialization: 'json' })); let sisa = 12; this.lagi = () => { if (p !== this.peer) return; if (sisa-- <= 0) { this.gagal({ type: 'peer-unavailable' }); return; } this.kon = null; this.gambar('tunggu', 'Mencari ruang ' + kode + '. Minta teman Anda membuka lagi halaman game-nya.'); setTimeout(() => { if (p === this.peer) coba(); }, 3000); }; coba(); setTimeout(() => { if (p === this.peer && !(this.kon && this.kon.open)) this.gagal({ type: sisa > 8 ? 'jalur' : 'peer-unavailable' }); }, 60000); }
+    try { const p = await this.mulaiPeer(undefined); this.sisi = 1; this.kode = kode; const coba = () => this.pasang(p.connect('lagadinas-' + kode.toLowerCase(), { reliable: true, serialization: 'json' })); let sisa = 12; this.lagi = () => { if (p !== this.peer) return; if (sisa-- <= 0) { this.gagal({ type: 'peer-unavailable' }); return; } this.kon = null; this.gambar('tunggu', 'Mencari ruang ' + kode + '. Minta teman Anda membuka lagi halaman game-nya.'); setTimeout(() => { if (p === this.peer) coba(); }, 3000); }; coba(); const belum = () => p === this.peer && !(this.kon && this.kon.open); this.CADANGAN.forEach((u, i) => setTimeout(() => { if (!belum()) return; this.gambar('tunggu', 'Jalur langsung belum tersambung. Mencoba jalur cadangan...'); const r = new Relai(u, kode, 1); this.relai.push(r); r.on('data', d => { if (d && d.t == 'penuh' && belum()) this.terima(d); }); r.on('open', () => { if (belum()) this.pasang(r, 1); else r.close(); }); }, 7000 + i * 8000)); setTimeout(() => { if (belum()) this.gagal({ type: sisa > 8 ? 'jalur' : 'peer-unavailable' }); }, 45000); }
     catch (e) { this.gagal(e); }
   },
-  pasang(k) {
-    this.kon = k; k.on('open', () => { this.kirim({ t: 'halo', v: this.VERSI, n: PETARUNG.length }); this.detak = setInterval(() => this.kirim({ t: 'ping', w: Math.round(performance.now()) }), 1000); this.dengar = performance.now(); });
+  pasang(k, sudah) {
+    const lama = this.kon; this.kon = k; if (lama && lama !== k) try { lama.close(); } catch (_) { }
+    const buka = () => { if (k !== this.kon) { k.close(); return; } this.ping = 0; clearInterval(this.detak); this.lewatRelai = k instanceof Relai; this.relai = this.relai.filter(r => r === k || (r.close(), false)); this.kirim({ t: 'halo', v: this.VERSI, n: PETARUNG.length }); this.detak = setInterval(() => this.kirim({ t: 'ping', w: Math.round(performance.now()) }), 1000); this.dengar = performance.now(); }; if (sudah) buka(); else k.on('open', buka);
     k.on('data', d => { if (k === this.kon) this.terima(d); }); k.on('close', () => { if (k === this.kon) this.terputus(); }); k.on('error', () => { if (k === this.kon) this.terputus(); });
   },
   kirim(d) { try { if (this.kon && this.kon.open) this.kon.send(d); } catch (_) { } },
-  putus() { clearInterval(this.detak); this.giliran = (this.giliran || 0) + 1; const k = this.kon, p = this.peer; this.kon = this.peer = null; try { k && k.close(); p && p.destroy(); } catch (_) { } },
+  putus() { clearInterval(this.detak); this.giliran = (this.giliran || 0) + 1; const k = this.kon, p = this.peer; this.kon = this.peer = null; this.relai.forEach(r => r.close()); this.relai = []; try { k && k.close(); p && p.destroy(); } catch (_) { } },
   terputus(kata) { const main = G.mode == 'net'; this.putus(); this.kabar(''); if (main) G.mode = 'dua'; if (G.scr == 'judul') return; G.demo || aksi('awal'); layar('online'); this.gambar('awal', kata || 'Sambungan dengan teman terputus. Buat ruang baru untuk main lagi.'); },
   gagal(e) {
     if (e && e.message == 'batal') return; const t = e && (e.type || e.message); this.putus();
-    this.gambar('awal', t == 'peer-unavailable' ? 'Ruang tidak ditemukan. Periksa kodenya, dan pastikan teman Anda masih membuka ruang itu.' : t == 'blokir' || t == 'muat' ? 'Main online tidak bisa berjalan di halaman ini. Buka game lewat link GitHub.' : t == 'jalur' ? 'Kedua perangkat belum bisa tersambung langsung. Coba pakai Wi-Fi yang sama.' : 'Gagal tersambung. Periksa internet, lalu coba lagi.');
+    this.gambar('awal', t == 'peer-unavailable' ? 'Ruang tidak ditemukan. Periksa kodenya, dan pastikan teman Anda masih membuka ruang itu.' : t == 'blokir' || t == 'muat' ? 'Main online tidak bisa berjalan di halaman ini. Buka game lewat link GitHub.' : t == 'jalur' ? 'Kedua perangkat belum bisa tersambung. Periksa internet di keduanya, atau coba pakai Wi-Fi yang sama.' : 'Gagal tersambung. Periksa internet, lalu coba lagi.');
   },
 
   /* ---------- PESAN ---------- */
@@ -974,8 +976,8 @@ const NET = {
     else if (d.t == 'pong') { const r = performance.now() - d.w; if (r >= 0 && r < 5000) this.ping = this.ping ? this.ping * .7 + r * .3 : r; }
     else if (G.mode != 'net') return;
     else if (d.t == 'sel') { if (int(d.i, 0, n - 1) && !G.lock[L]) { G.sel[L] = d.i; if (G.scr == 'pilih') { segarPilih(); if (d.k) kunci(L); } } }
-    else if (d.t == 'mulai') { if (this.sisi == 1 && Array.isArray(d.s) && int(d.s[0], 0, n - 1) && int(d.s[1], 0, n - 1) && int(d.a, 0, ARENA.length - 1) && int(d.d, 2, 20) && int(d.m, 1, 1e6) && int(d.b, 0, 4294967295)) this.laga(d); }
-    else if (d.t == 'i') { if (d.m === this.nomor && int(d.f, 0, 1e7) && int(d.v, 0, 262143)) this.jauh[d.f] = d.v; }
+    else if (d.t == 'mulai') { if (this.sisi == 1 && Array.isArray(d.s) && int(d.s[0], 0, n - 1) && int(d.s[1], 0, n - 1) && int(d.a, 0, ARENA.length - 1) && int(d.d, 2, 40) && int(d.m, 1, 1e6) && int(d.b, 0, 4294967295)) this.laga(d); }
+    else if (d.t == 'i') { if (d.m === this.nomor && int(d.f, 0, 1e7) && Array.isArray(d.v) && d.v.length < 80) d.v.forEach((v, i) => { const f = d.f + i; if (f >= this.fr && int(v, 0, 262143)) this.jauh[f] = v; }); }
     else if (d.t == 'cek') { if (d.m === this.nomor && this.sisi == 0) { const c = this.cek[d.f]; delete this.cek[d.f]; if (c !== undefined && c !== d.c) this.mulai(1); } }
     else if (d.t == 'ulang') { this.siapUlang[L] = 1; this.kabar('Teman mengajak tanding ulang'); this.cobaUlang(); }
     else if (d.t == 'ganti') { if (G.scr != 'pilih') this.pilih(); }
@@ -990,23 +992,24 @@ const NET = {
 
   /* ---------- PERTANDINGAN ---------- */
   mulai(lanjut) { // hanya pembuat ruang yang memulai
-    const d = { t: 'mulai', s: [...G.sel], a: G.ar, d: clamp(Math.ceil(this.ping / 2 / 16.7) + 2, 3, 14), m: this.nomor + 1, b: crypto.getRandomValues(new Uint32Array(1))[0], w: lanjut ? [...G.menang] : 0, r: lanjut ? G.ronde : 1 }; this.kirim(d); this.laga(d);
+    const d = { t: 'mulai', s: [...G.sel], a: G.ar, d: clamp(Math.ceil(this.ping / 2 / 16.7) + (this.lewatRelai ? 5 : 2), 3, 30), m: this.nomor + 1, b: crypto.getRandomValues(new Uint32Array(1))[0], w: lanjut ? [...G.menang] : 0, r: lanjut ? G.ronde : 1 }; this.kirim(d); this.laga(d);
   },
   laga(d) {
-    this.nomor = d.m; this.fr = 0; this.tunda = d.d; this.benih = d.b; this.lokal = {}; this.jauh = {}; this.cek = {}; this.macet = 0; this.siapUlang = [0, 0]; this.lama = 0; for (let i = 0; i < d.d; i++) this.lokal[i] = this.jauh[i] = 0;
+    this.nomor = d.m; this.fr = 0; this.tunda = d.d; this.benih = d.b; this.lokal = {}; this.jauh = {}; this.riwayat = []; this.akhirF = d.d - 1; this.cek = {}; this.macet = 0; this.siapUlang = [0, 0]; this.lama = 0; for (let i = 0; i < d.d; i++) this.lokal[i] = this.jauh[i] = 0;
     G.raks || (G.raks = bangunModel(RAKSASA)); G.sel = [...d.s]; G.ar = d.a; G.t = 0; G.stop = 0; G.shake = 0; G.dk = 1; G.P = []; mulaiLaga(); ketuk.clear(); this.kabar('');
     if (Array.isArray(d.w) && d.w.every(v => v === 0 || v === 1) && d.r > 0 && d.r < 9) { G.menang = [...d.w]; G.ronde = d.r; mulaiRonde(); }
   },
   siap() { // boleh maju bila tombol teman untuk frame ini sudah datang
     if (this.jauh[this.fr] !== undefined) { if (this.macet > 45) this.kabar(''); this.macet = 0; return true; }
-    if (++this.macet == 45) this.kabar('Menunggu teman...'); return false;
+    if (++this.macet == 45) this.kabar('Menunggu teman...'); if (this.macet % 20 == 2) this.kirimTombol(60); return false;
   },
   ambil() { // baca tombol di sini, kirim, lalu ambil tombol kedua pemain untuk frame ini
     const p = baca(0), q = baca(1), K = this.KUNCI; let v = 0; for (let i = 0; i < 9; i++) { const k = K[i]; if (p[k] || q[k]) v |= 1 << i; if (p['_' + k] || q['_' + k]) v |= 512 << i; }
-    const f = this.fr + this.tunda; this.lokal[f] = v; this.kirim({ t: 'i', m: this.nomor, f, v });
+    const f = this.fr + this.tunda; this.lokal[f] = v; this.akhirF = f; this.riwayat.push(v); if (this.riwayat.length > 70) this.riwayat.shift(); if (!this.lewatRelai) this.kirimTombol(2); else if (f % 3 == 0) this.kirimTombol(9);
     const urai = b => { const o = {}; for (let i = 0; i < 9; i++) { o[K[i]] = !!(b >> i & 1); o['_' + K[i]] = !!(b >> 9 + i & 1); } return o; }, a = urai(this.lokal[this.fr]), b = urai(this.jauh[this.fr]); delete this.lokal[this.fr]; delete this.jauh[this.fr];
     return this.sisi ? [b, a] : [a, b];
   },
+  kirimTombol(n) { const v = this.riwayat.slice(-n); if (v.length) this.kirim({ t: 'i', m: this.nomor, f: this.akhirF - v.length + 1, v }); }, // beberapa frame terakhir ikut dikirim ulang bila ada yang hilang
   langkah(fn) { // jalankan satu tik dengan angka acak dan pembulatan yang sama di kedua perangkat
     let s = (this.benih + Math.imul(this.fr + 1, 0x9E3779B1)) >>> 0; const asli = {}, bulat = v => Math.round(v * 1e9) / 1e9, bunyi = SUARA.main, m = this.nomor;
     for (const k of ['random', 'sin', 'cos', 'atan2', 'hypot', 'pow', 'exp']) asli[k] = Math[k];
@@ -1040,6 +1043,39 @@ const NET = {
   dariTautan() { const m = /^#ruang-([A-Za-z0-9]{6})$/.exec(location.hash); if (!m) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { } layar('online'); this.gabung(m[1]); }
 };
 addEventListener('pagehide', e => { if (!e.persisted) NET.putus(); });
+/* Jalur cadangan bila jaringan memblokir sambungan langsung: pesan dititipkan lewat server MQTT publik.
+   Bentuknya dibuat sama dengan sambungan PeerJS: on, send, close, open. */
+class Relai {
+  constructor(url, kode, sisi) { this.url = url; this.sisi = sisi; this.id = NET.acak(8); this.lawan = ''; this.open = false; this.acara = {}; this.sisa = new Uint8Array(0); this.nyala(kode); }
+  on(n, f) { (this.acara[n] = this.acara[n] || []).push(f); return this; }
+  picu(n, v) { (this.acara[n] || []).forEach(f => f(v)); }
+  async nyala(kode) {
+    try { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('laga-dinas:' + kode))); this.topik = 'lagadinas/' + [...h.slice(0, 12)].map(b => b.toString(16).padStart(2, '0')).join('') + '/';
+      if (this.mati) return; const w = this.w = new WebSocket(this.url, 'mqtt'); w.binaryType = 'arraybuffer';
+      w.onopen = () => this.paket(0x10, [...this.teks('MQTT'), 4, 2, 0, 60, ...this.teks('laga' + this.id)]); w.onmessage = e => this.baca(new Uint8Array(e.data)); w.onclose = w.onerror = () => this.habis();
+    } catch (_) { this.habis(); }
+  }
+  teks(s) { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; }
+  paket(h, isi) { if (!this.w || this.w.readyState != 1) return; const L = []; let n = isi.length; do { let b = n % 128; n = n >> 7; if (n) b |= 128; L.push(b); } while (n); this.w.send(new Uint8Array([h, ...L, ...isi])); }
+  baca(b) {
+    const g = new Uint8Array(this.sisa.length + b.length); g.set(this.sisa); g.set(b, this.sisa.length); let p = 0;
+    while (p + 2 <= g.length) { let n = 0, k = 1, q = p + 1, c; do { if (q >= g.length) { this.sisa = g.slice(p); return; } c = g[q++]; n += (c & 127) * k; k *= 128; } while (c & 128); if (q + n > g.length) break; this.olah(g[p] >> 4, g.slice(q, q + n)); p = q + n; }
+    this.sisa = g.slice(p);
+  }
+  olah(t, b) {
+    if (t == 2) this.paket(0x82, [0, 1, ...this.teks(this.topik + this.sisi), 0]);
+    else if (t == 9) { this.siap = 1; this.jaga = setInterval(() => this.paket(0xC0, []), 25000); if (this.sisi) { const ketuk = () => { if (!this.open && !this.mati) this.titip({ t: 'masuk' }); }; ketuk(); this.ulang = setInterval(ketuk, 1500); } }
+    else if (t == 3) { let m; try { m = JSON.parse(new TextDecoder().decode(b.slice(2 + (b[0] << 8 | b[1])))); } catch (_) { return; } if (!Array.isArray(m) || typeof m[0] != 'string' || !m[1]) return; const [dari, d] = m;
+      if (d.t == 'masuk' && !this.sisi) { if (this.open ? this.lawan != dari : NET.kon && NET.kon.open) { this.titip({ t: 'tolak', ke: dari }); return; } this.lawan = dari; this.titip({ t: 'terima', ke: dari }); if (!this.open) { this.open = true; this.picu('masuk'); this.picu('open'); } return; }
+      if (d.t == 'terima' && this.sisi) { if (d.ke === this.id && !this.open) { this.lawan = dari; this.open = true; clearInterval(this.ulang); this.picu('open'); } return; }
+      if (d.t == 'tolak') { if (d.ke === this.id && !this.open) { clearInterval(this.ulang); this.picu('data', { t: 'penuh' }); } return; }
+      if (!this.open || dari !== this.lawan) return; if (d.t == 'tutup') this.habis(); else this.picu('data', d); }
+  }
+  titip(d) { this.paket(0x30, [...this.teks(this.topik + (1 - this.sisi)), ...new TextEncoder().encode(JSON.stringify([this.id, d]))]); }
+  send(d) { this.titip(d); }
+  habis() { if (this.mati) return; this.mati = 1; clearInterval(this.jaga); clearInterval(this.ulang); const b = this.open; this.open = false; try { this.w && this.w.close(); } catch (_) { } if (b) this.picu('close'); }
+  close() { if (this.open) this.titip({ t: 'tutup' }); this.acara = {}; this.habis(); }
+}
 setInterval(() => { if (NET.kon && NET.kon.open && performance.now() - NET.dengar > 20000) NET.terputus(); }, 2000);
 
 </script><script>

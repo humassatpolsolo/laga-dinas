@@ -8,4 +8,4 @@ Game bertarung satu lawan satu bertema Satpol PP dan dinas-dinas Kota Surakarta,
 
 Di PC, gerak dengan WASD. Di HP, pakai joystick dan tombol skill dalam posisi mendatar.
 
-Sambungan online memakai WebRTC, dengan server publik PeerJS untuk mempertemukan kedua pemain.
+Sambungan online memakai WebRTC, dengan server publik PeerJS untuk mempertemukan kedua pemain. Bila jaringan memblokir sambungan langsung, tombol yang ditekan dikirim lewat server MQTT publik (HiveMQ atau EMQX).
