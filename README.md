@@ -1,0 +1,11 @@
+# Laga Dinas
+
+Game bertarung satu lawan satu bertema Satpol PP dan dinas-dinas Kota Surakarta, dengan 15 petarung.
+
+- **Main Online**: satu pemain membuat ruang, lalu mengirim link atau kode ke temannya. Setiap pemain memakai perangkat sendiri.
+- **2 Pemain**: berdua di satu perangkat.
+- **Lawan Komputer** dan **Latihan Bebas**.
+
+Di PC, gerak dengan WASD. Di HP, pakai joystick dan tombol skill dalam posisi mendatar.
+
+Sambungan online memakai WebRTC, dengan server publik PeerJS untuk mempertemukan kedua pemain.
