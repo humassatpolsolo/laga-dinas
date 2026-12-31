@@ -817,25 +817,25 @@ const SEMUA = [
    Disetel dari ribuan laga otomatis antar semua karakter. s: semua serangan, u: ulti, c: penutup combo 2, hp: darah. 1 berarti tetap.
    BATAS_RANGKAI: setelah satu rangkaian mengambil darah sebanyak ini, pukulan berikutnya tinggal seperempatnya. */
 const BATAS_RANGKAI = 340, SEIMBANG = {
-  satpol: { s: 0.895, u: 1.2, c: 1.35, hp: 905 },
-  damkar: { s: 1.104, u: 0.75, c: 0.89, hp: 1060 },
-  dishub: { s: 1.029, u: 1.06, c: 1.29, hp: 960 },
-  dlh: { s: 1.03, u: 0.82, c: 1.04, hp: 980 },
-  dinkes: { s: 0.942, u: 1.1, c: 1.01, hp: 960 },
-  dpupr: { s: 1.041, u: 0.97, c: 0.83, hp: 1060 },
-  brida: { s: 1.111, u: 0.78, c: 0.94, hp: 1020 },
-  bapenda: { s: 0.964, u: 1.02, c: 1.12, hp: 1010 },
-  bpbd: { s: 1.064, u: 1.05, c: 1.2, hp: 1040 },
-  kesbangpol: { s: 1.023, u: 1.07, c: 0.95, hp: 1020 },
-  disbudpar: { s: 1.007, u: 1.145, c: 1.14, hp: 970 },
-  dinsos: { s: 0.895, u: 1.2, c: 1.29, hp: 1000 },
-  disdik: { s: 0.918, u: 0.92, c: 0.67, hp: 1000 },
-  dispora: { s: 0.97, u: 1, c: 1, hp: 1010 },
-  satlinmas: { s: 1.135, u: 1.06, c: 0.95, hp: 1060 },
-  kominfo: { s: 0.917, u: 0.92, c: 0.83, hp: 980 },
-  preman: { s: 0.971, u: 1.05, c: 0.99, hp: 1040 },
-  jukir: { s: 1.048, u: 0.87, c: 0.96, hp: 1000 },
-  pendekar: { s: 0.967, u: 0.87, c: 0.85, hp: 1000 }
+  satpol: { s: 0.942, u: 1.2, c: 1.35, hp: 905 },
+  damkar: { s: 1.132, u: 0.75, c: 0.89, hp: 1060 },
+  dishub: { s: 0.988, u: 1.06, c: 1.29, hp: 960 },
+  dlh: { s: 1.027, u: 0.82, c: 1.04, hp: 980 },
+  dinkes: { s: 0.971, u: 1.1, c: 1.01, hp: 960 },
+  dpupr: { s: 0.979, u: 0.97, c: 0.83, hp: 1060 },
+  brida: { s: 1.117, u: 0.78, c: 0.94, hp: 1020 },
+  bapenda: { s: 0.953, u: 1.02, c: 1.12, hp: 1010 },
+  bpbd: { s: 1.065, u: 1.05, c: 1.2, hp: 1040 },
+  kesbangpol: { s: 1.024, u: 1.07, c: 0.95, hp: 1020 },
+  disbudpar: { s: 0.981, u: 1.145, c: 1.14, hp: 970 },
+  dinsos: { s: 0.896, u: 1.2, c: 1.29, hp: 1000 },
+  disdik: { s: 0.934, u: 0.92, c: 0.67, hp: 1000 },
+  dispora: { s: 0.951, u: 1, c: 1, hp: 1010 },
+  satlinmas: { s: 1.072, u: 1.06, c: 0.95, hp: 1060 },
+  kominfo: { s: 0.971, u: 0.92, c: 0.83, hp: 980 },
+  preman: { s: 0.934, u: 1.05, c: 0.99, hp: 1040 },
+  jukir: { s: 1.05, u: 0.87, c: 0.96, hp: 1000 },
+  pendekar: { s: 0.962, u: 0.87, c: 0.85, hp: 1000 }
 };
 for (const d of SEMUA) { d.sb = SEIMBANG[d.id] || { s: 1, u: 1, c: 1 }; if (d.sb.hp) d.hp = d.sb.hp; }
 const PETARUNG = SEMUA.filter(d => !d.simpan); // hapus tanda simpan untuk mengembalikan Dalmas atau Wreksa
@@ -2820,7 +2820,7 @@ SENTUH.mulai();
    Bila jaringan memblokirnya, pesan lewat jalur cadangan (class Relai di bawah). */
 'use strict';
 const NET = {
-  VERSI: 6, TEBAK: 14, ulangi: false, CADANGAN: ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], relai: [], PUSTAKA: 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SRI: 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR',
+  VERSI: 7, TEBAK: 14, ulangi: false, CADANGAN: ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], relai: [], PUSTAKA: 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SRI: 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR',
   HURUF: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', KUNCI: 'lrudabces',
   peer: null, kon: null, sisi: 0, kode: '', nomor: 0, fr: 0, tunda: 4, benih: 1, lokal: {}, jauh: {}, ping: 0, siapUlang: [0, 0], macet: 0, cek: {},
   aktif() { return G.mode == 'net' && !!this.kon; },
