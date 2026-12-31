@@ -830,7 +830,7 @@ const BATAS_RANGKAI = 340, SEIMBANG = {
   disbudpar: { s: 1.007, u: 1.145, c: 1.14, hp: 970 },
   dinsos: { s: 0.895, u: 1.2, c: 1.29, hp: 1000 },
   disdik: { s: 0.918, u: 0.92, c: 0.67, hp: 1000 },
-  dispora: { s: 0.912, u: 0.92, c: 0.92, hp: 990 },
+  dispora: { s: 0.97, u: 1, c: 1, hp: 1010 },
   satlinmas: { s: 1.135, u: 1.06, c: 0.95, hp: 1060 },
   kominfo: { s: 0.917, u: 0.92, c: 0.83, hp: 980 },
   preman: { s: 0.971, u: 1.05, c: 0.99, hp: 1040 },
@@ -2357,25 +2357,46 @@ KARTUN.srikandi = { ...KARTUN.disbudpar, bulk: 1.2, kaki: .96, alis: [.016, .017
   }
 };
 const SRIKANDI = {
-  LEPAS: 38, LAJU: .25, KENA: [12, 26, 40, 54, 78], TERBANG: 7, // hitungan 1/60 detik; KENA dihitung sejak panah pertama mengenai lawan
+  LEPAS: 38, LAJU: .28, NAIK: 5, TINGGI: 1.75, KENA: [12, 26, 40, 54, 78], TERBANG: 7, // hitungan 1/60 detik; KENA dihitung sejak panah pertama mengenai lawan
   bangun() { const m = new Mesh(), e = '#f2c23a'; m.jt = .03; m.col('#a8622c').add(Geo.cyl(.01, .01, .74, 6)); m.col(e, .35).add(Geo.cyl(.03, .001, .13, 4), T(0, .74, 0)).add(Geo.cyl(.01, .03, .03, 4), T(0, .71, 0)); m.col('#e8471c'); for (let i = 0; i < 3; i++) m.add(Geo.box(.05, .13, .006, .002), mul(RY(i * TAU / 3), T(.028, .06, 0))); PROJ.panah = { m: m.done() }; },
   model: {},
   cari(f) { return G.prj.find(p => p.k == 'panah' && p.o === f); },
   // tarikan busur 0..1, dan 0 sesaat setelah panah lepas
   tarik(p) { if (!p || p.lepas) return 0; if (!p.kena) return p.r < this.LEPAS ? clamp((p.r - 12) / 14, 0, 1) : 0; const u = p.r - p.t0, i = this.KENA.findIndex(k => u < k - this.TERBANG); if (i < 0) return 0; const s = this.KENA[i] - this.TERBANG - u; return clamp(1 - (s - 1) / (i == 4 ? 14 : 6), 0, 1); },
   aktif(f) { return f.st == 'super' && f.d.sup.t == 'panah' && !(G.cine && G.cine.f == f); },
-  pose(f) { const p = this.cari(f), k = this.tarik(p), h = [-.02, .86, 0], kk = { LF: [.34, 0, -.13], RF: [-.32, 0, .16], fR: -.2 }; return k > 0 ? P({ free: 1, h, l: -.05, t: .95, LH: [.62, 1.36, -.06], RH: [lerp(.4, .1, k), 1.36, lerp(.02, .16, k)], w: [0, 1, 0], ...kk }) : P({ free: 1, h: [.03, .84, 0], l: .05, t: .8, LH: [.64, 1.34, -.06], RH: [-.12, 1.3, .36], w: [0, 1, 0], ...kk }); },
+  // arah bidikan ke bawah (radian) dan pangkal panah di dunia; hanya memakai nilai laga, bukan pose
+  sudut(f) { const o = G.F[1 - f.side]; return clamp(Math.atan2(f.y + .42 - Math.min(o.y, .6), Math.max(.35, Math.abs(o.x - f.x))), 0, 1.1); },
+  asal(f) { const a = this.sudut(f); return [f.x + f.face * (.06 + .75 * Math.cos(a)), f.y + 1.62 - .75 * Math.sin(a)]; },
+  pose(f) {
+    const p = this.cari(f), k = this.tarik(p), a = this.sudut(f), c = Math.cos(a), s = Math.sin(a), udara = f.y > .12, kk = udara ? { LF: [.14, .24, -.1], RF: [-.26, .05, .12], fL: -.55, fR: -1 } : { LF: [.34, 0, -.13], RF: [-.32, 0, .16], fR: -.2 }, h = [-.02, udara ? .9 : f.t < this.NAIK ? .7 : .84, 0];
+    if (f.sub == 'end') return P({ free: 1, h, l: .08, t: .5, LH: [.5, 1.1, -.2], RH: [-.2, 1.25, .4], w: [0, 1, 0], ...kk });
+    const r = k > 0 ? lerp(.36, .06, k) : -.1; return P({ free: 1, h, l: lerp(.05, -.05, k) + a * .28, t: lerp(.8, .95, k), hd: a * .25, LH: [.06 + .58 * c, 1.36 - .58 * s, -.06], RH: k > 0 ? [.06 + r * c, 1.36 - r * s, lerp(.02, .16, k)] : [-.12, 1.3, .36], w: [0, 1, 0], ...kk });
+  },
   siap(f) { const m = this.mod(f); if (!m.cermin) { BALIK = 1; m.cermin = bangunKartun(m.d, m.alt); BALIK = 0; } }, // disiapkan sebelum laga supaya ulti tidak tersendat
   mod(f) { const a = f.mod.alt ? 1 : 0, d = { look: { kartun: 'srikandi' }, alt: { warna: { sampur: '#7a2ac8', sampur2: '#6420a8', topi: '#1f4a8a', celana: '#1f4a8a' } } }; return this.model[a] || (this.model[a] = Object.assign(bangunKartun(d, a), { d, alt: a })); }
 };
 SUARA_TAMBAH.panah = (S_, t) => { S_.nada(t, .16, 520, 160, .5, 'triangle'); S_.nois(t, .22, 3800, 900, .5, .7); };
-SUP.panah = (g => f => { if (f.t == 1) { SUARA.main('gong'); for (let i = 0; i < 26; i++) partikel({ x: f.x + rnd(-.6, .6), y: rnd(0, 2), z: rnd(0, .4), vx: rnd(-1, 1), vy: rnd(1, 4), c: i % 3 ? [1, .8, .25] : [1, .45, .2], s0: .2, s1: .02, max: 40, cell: 1, add: 1 }); partikel({ x: f.x, y: 1.1, z: .35, c: [1, .85, .4], s0: .5, s1: 2.8, max: 22, cell: 2, add: 1, a: .8 }); } if (f.t > 160 && G.prj.some(p => p.k == 'panah' && p.o == f && p.kena)) f.t = 160; g(f); })(ultiEnt('panah', f => ({ x: f.x, y: 1.5, life: 330 })));
+SUP.panah = f => { // melesat ke atas, memanah dari udara, lalu mendarat
+  const K = SRIKANDI; if (f.sub == 'end') { if (f.y <= 0) { debu(f.x, 8); SUARA.main('jatuh'); set(f, 'idle'); } return; }
+  if (f.t == 1) {
+    G.prj.push({ o: f, k: 'panah', ent: 1, tinggi: 1, vx: 0, vy: 0, x: f.x, y: 1.5, hx: 0, hy: 0, r: 0, t0: 0, kena: 0, lepas: 0, lewat: 0, life: 330, f: f.face, c: [1, 1, 1] }); SUARA.main('gong');
+    for (let i = 0; i < 26; i++) partikel({ x: f.x + rnd(-.6, .6), y: rnd(0, 2), z: rnd(0, .4), vx: rnd(-1, 1), vy: rnd(1, 4), c: i % 3 ? [1, .8, .25] : [1, .45, .2], s0: .2, s1: .02, max: 40, cell: 1, add: 1 }); partikel({ x: f.x, y: 1.1, z: .35, c: [1, .85, .4], s0: .5, s1: 2.8, max: 22, cell: 2, add: 1, a: .8 });
+  }
+  if (f.t == K.NAIK) { SUARA.main('ayunB'); debu(f.x, 10); partikel({ x: f.x, y: .1, z: .2, c: [1, .85, .4], s0: .4, s1: 3, max: 20, cell: 2, add: 1, a: .7 }); }
+  if (f.t < 40) f.inv = 5; if (f.t > 160 && G.prj.some(p => p.k == 'panah' && p.o == f && p.kena)) f.t = 160;
+  if (f.t > 40 && !G.prj.some(p => p.k == 'panah' && p.o == f && !p.lepas) || f.t > 170) { f.sub = 'end'; f.vy = -3; return; }
+  if (f.t >= K.NAIK) { const u = clamp((f.t - K.NAIK) / 24, 0, 1), e = 1 - (1 - u) ** 3; f.vy = 0; f.y = Math.max(.01, K.TINGGI * e + Math.sin(f.t * .09) * .05 * u); if (f.t % 2) partikel({ x: f.x + rnd(-.3, .3), y: f.y + rnd(0, .5), z: rnd(-.1, .2), vy: rnd(-1.6, -.5), c: f.t % 3 ? [1, .8, .3] : [1, .45, .2], s0: .17, s1: .02, max: 26, cell: 1, add: 1 }); }
+};
 ENT.panah = (p, o) => { // panah pertama mengunci lawan, tiga panah menyusul, lalu panah pamungkas
-  const f = p.o, t = p.r, K = SRIKANDI, F = p.f, X0 = f.x + F * .8;
+  const f = p.o, t = p.r, K = SRIKANDI; let F = p.f;
   if (!p.kena) {
-    if (p.lepas) { p.x += F * K.LAJU; return; } if (t < K.LEPAS) { if (f.st != 'super') { p.lepas = 1; p.life = 0; } p.x = X0; if (t % 3 == 0) partikel({ x: X0 + rnd(-.5, .5), y: 1.5 + rnd(-.5, .5), z: .3, c: [1, .85, .3], s0: .12, s1: .02, max: 16, cell: 1, add: 1 }); return; }
-    if (t == K.LEPAS) SUARA.main('panah'); p.x += F * K.LAJU; if (p.x * F > 17) p.life = 0; if (t % 2) partikel({ x: p.x - F * .4, y: 1.5, z: .2, c: [1, .8, .3], s0: .16, s1: .02, max: 14, cell: 1, add: 1 });
-    const dx = (o.x - p.x) * F; if (dx < -1.1) { p.lepas = 1; p.life = Math.min(p.life, 40); } if (dx > .45 || dx < -.8 || o.y > 1.9 || o.hp <= 0 || G.fase != 'main') return;
+    if (p.lepas) { if (p.y > .12) { p.x += p.hx; p.y += p.hy; } return; }
+    if (t < K.LEPAS) { if (f.st != 'super') { p.lepas = 1; p.life = 0; } if (t < 26 && o.x != f.x) F = p.f = f.face = Math.sign(o.x - f.x); [p.x, p.y] = K.asal(f); if (t % 3 == 0) partikel({ x: p.x + rnd(-.5, .5), y: p.y + rnd(-.5, .5), z: .3, c: [1, .85, .3], s0: .12, s1: .02, max: 16, cell: 1, add: 1 }); return; }
+    const luput = (o.x - f.x) * F < 0; if (t == K.LEPAS) { SUARA.main('panah'); if (luput) p.lewat = 1; }
+    const T_ = p.lewat && t == K.LEPAS ? [f.x + F * 3, 0] : [o.x, 1.2 + Math.min(o.y, .6)], dx = T_[0] - p.x, dy = T_[1] - p.y, d = Math.hypot(dx, dy) || 1; if (!p.lewat || t == K.LEPAS) { p.hx = dx / d * K.LAJU; p.hy = dy / d * K.LAJU; if (d < .5) p.lewat = 1; }
+    p.x += p.hx; p.y += p.hy; if (t % 2) partikel({ x: p.x - p.hx, y: p.y - p.hy, z: .2, c: [1, .8, .3], s0: .16, s1: .02, max: 14, cell: 1, add: 1 });
+    if (Math.abs(p.x) > 17) p.life = 0; if (p.y <= .12) { p.lepas = 1; p.life = Math.min(p.life, 40); debu(p.x, 5); return; }
+    if (Math.hypot(o.x - p.x, 1.2 + Math.min(o.y, .6) - p.y) > .55 || o.hp <= 0 || G.fase != 'main') return;
     if (o.st == 'fly' || o.st == 'down' || o.st == 'rise') { set(o, 'hit', { stun: 9, vx: 0, vy: 0 }); o.inv = 0; o.y = Math.max(o.y, .02); }
     const q = pukul(f, o, { d: 46 * f.d.pw, hs: 40, bs: 24, kb: 4, stop: 7, sup: 1, proj: 1, heavy: 1, dir: F, y: o.y + 1.2 }); if (!q) return; p.lepas = 1; p.life = 1; if (q == 1 && o.hp > 0) { p.lepas = 0; p.life = 200; p.kena = 1; p.t0 = p.r; set(o, 'lock', { inv: 0, vx: 0, vy: 0 }); } return;
   }
@@ -2383,13 +2404,14 @@ ENT.panah = (p, o) => { // panah pertama mengunci lawan, tiga panah menyusul, la
   const u = t - p.t0, i = K.KENA.findIndex(k => u == k || u == k - K.TERBANG); o.vx = o.vy = 0; o.t = u; o.face = -F; o.y = lerp(o.y, 0, .3); p.x = o.x; if (u < 60) o.x = clamp(o.x + F * .012, -BATAS, BATAS);
   if (i >= 0 && u == K.KENA[i] - K.TERBANG) SUARA.main('panah');
   if (i >= 0 && i < 4 && u == K.KENA[i]) { SUARA.main('kenaB'); G.shake = Math.max(G.shake, 7); partikel({ x: o.x, y: 1.2, z: .4, c: [1, .85, .35], s0: .3, s1: 1.2, max: 14, cell: 2, add: 1, a: .6 }); if (!sakiti(f, o, 22)) { p.kena = 0; p.lepas = 1; p.life = 1; } return; }
-  if (u > 58 && u < 71 && t % 2) partikel({ x: f.x + F * rnd(.2, 1), y: 1.5 + rnd(-.4, .4), z: .3, c: [1, .9, .4], s0: .2, s1: .03, max: 12, cell: 1, add: 1 });
+  if (u > 58 && u < 71 && t % 2) { const [x, y] = K.asal(f); partikel({ x: x + rnd(-.4, .4), y: y + rnd(-.4, .4), z: .3, c: [1, .9, .4], s0: .2, s1: .03, max: 12, cell: 1, add: 1 }); }
   if (u >= K.KENA[4]) { set(o, 'hit', { stun: 24 }); o.jug = 0; pukul(f, o, { d: 128 * f.d.pw, launch: 7, kb: 4.2, stop: 12, sup: 1, proj: 1, unb: 1, heavy: 1, dir: F, y: o.y + 1.2 }); ledakan(o.x, 1.1, 1); G.shake = Math.max(G.shake, 14); for (let j = 0; j < 30; j++) partikel({ x: o.x, y: 1.2, z: .2, vx: rnd(-6, 6), vy: rnd(-1, 8), g: 7, c: j % 3 ? [1, .82, .25] : [1, .4, .15], s0: .18, s1: .03, max: 44, cell: j % 2 ? 1 : 7, add: j % 2, rot: rnd(0, 6) }); p.kena = 0; p.lepas = 1; p.life = 8; }
 };
 GB.panah = p => {
-  const K = SRIKANDI, F = p.f, t = p.r, f = p.o, A = (x, y, s) => R.draw(PROJ.panah.m, mul(T(x, y, .06), RZ(-F * Math.PI / 2), S(s), T(0, -.37, 0)), { out: .006 }); if (t < K.LEPAS) return;
-  if (!p.kena) { if (!p.lepas || p.life > 8) A(p.x, 1.5, 1.35); return; } const u = t - p.t0, o = G.F[1 - f.side];
-  K.KENA.forEach((k, i) => { const w = u - (k - K.TERBANG); if (w >= 0 && w <= K.TERBANG) { const q = w / K.TERBANG; A(lerp(f.x + F * .9, o.x - F * .25, q), 1.5 - q * .25, i == 4 ? 2.6 : 1.35); } else if (w > K.TERBANG) A(o.x - F * (.3 + (i % 2) * .06), 1.0 + i * .13, 1.05); }); A(o.x - F * .34, 1.42, 1.05);
+  const K = SRIKANDI, F = p.f, t = p.r, f = p.o, A = (x, y, s, dx, dy) => R.draw(PROJ.panah.m, mul(T(x, y, .06), RZ(-Math.atan2(dx, dy)), S(s), T(0, -.37, 0)), { out: .006 }); if (t < K.LEPAS) return;
+  if (!p.kena) { if (!p.lepas || p.life > 8) A(p.x, p.y, 1.35, p.hx, p.hy); return; }
+  const u = t - p.t0, o = G.F[1 - f.side], [x0, y0] = K.asal(f), x1 = o.x - F * .12, y1 = 1.25, L = Math.hypot(x1 - x0, y1 - y0) || 1, dx = (x1 - x0) / L, dy = (y1 - y0) / L, tancap = (y, g) => A(x1 - dx * .32 + g, y - dy * .32, 1.05, dx, dy);
+  K.KENA.forEach((k, i) => { const w = u - (k - K.TERBANG); if (w >= 0 && w <= K.TERBANG) { const q = w / K.TERBANG; A(lerp(x0, x1, q), lerp(y0, y1, q), i == 4 ? 2.6 : 1.35, dx, dy); } else if (w > K.TERBANG) tancap(.95 + i * .13, F * (i % 2) * .05); }); tancap(1.42, 0);
 };
 { const b = bangunTahap2; bangunTahap2 = function () { b(); SRIKANDI.bangun(); }; }
 
@@ -2798,7 +2820,7 @@ SENTUH.mulai();
    Bila jaringan memblokirnya, pesan lewat jalur cadangan (class Relai di bawah). */
 'use strict';
 const NET = {
-  VERSI: 5, TEBAK: 14, ulangi: false, CADANGAN: ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], relai: [], PUSTAKA: 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SRI: 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR',
+  VERSI: 6, TEBAK: 14, ulangi: false, CADANGAN: ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], relai: [], PUSTAKA: 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SRI: 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR',
   HURUF: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', KUNCI: 'lrudabces',
   peer: null, kon: null, sisi: 0, kode: '', nomor: 0, fr: 0, tunda: 4, benih: 1, lokal: {}, jauh: {}, ping: 0, siapUlang: [0, 0], macet: 0, cek: {},
   aktif() { return G.mode == 'net' && !!this.kon; },
@@ -3267,7 +3289,7 @@ function kamera() {
 }
 function gambarSemua() {
   R.resize(G.mutu || 1); if (!G.arena) return; if (G.scr == 'pilih' || G.scr == 'arena' && G.F.length) { gambarPanggung(); return; } gambarArena(G.arena, G.t, G.dk);
-  for (const f of G.F) { if (f.gs) { f.gs *= .8; if (Math.abs(f.gs) < .004) f.gs = 0; } const kedip = f.flash > 0 ? [1, .95, .85, f.flash > 3 ? .34 : .15] : f.st == 'hit' && f.beku && f.t < f.stun - 6 ? f.beku == 2 ? [1, 1, 1, .5 * (1 - f.t / f.stun)] : [1, .08, .05, .3] : f.st == 'lock' && G.t % 6 < 3 && G.prj.some(p => p.k == 'kabel' && p.kena) ? [.45, .8, 1, .5] : f.st == 'rise' && f.t % 6 < 3 ? [1, 1, 1, .25] : null, gt = (f.gs || 0) + (f.flash > 0 && G.stop > 0 ? (G.stop % 2 ? .025 : -.025) : 0); const mt = f.st == 'atk' && f.mv.motor && f.t > 3 && f.t < f.mv.s + f.mv.a + (f.rem > G.t ? 15 : 8), ptr = f.st == 'atk' && f.mv.putar && f.t >= f.mv.s - 6 && f.t < f.mv.s + f.mv.a ? (f.t - f.mv.s + 6) / (f.mv.a + 6) * Math.PI * 4 : RANGKAI.putar(f); gambarUlti(f); RANGKAI.gambar(f); bintangPusing(f); f.sk = lerp(f.sk || 1, skala(f), .16); if (mt) motor(f, f.x + gt); const sri = SRIKANDI.aktif(f); gambarPetarung(sri ? SRIKANDI.mod(f) : f.mod, f.pose, f.x + gt, f.y, f.side ? .03 : -.03, f.face, { t: G.t, st: f.st, vx: lajuTampak(f), tarik: sri ? SRIKANDI.tarik(SRIKANDI.cari(f)) : 0, noW: mt || f.st == 'atk' && f.mv.tarik && f.t > 5 && f.t < f.mv.s + f.mv.a + 12, still: mt, naik: mt, spin: ptr, scale: sri ? 1.22 : Math.abs(f.sk - 1) > .01 ? f.sk : 0, flash: kedip, noS: f.st == 'atk' && f.mn == 'proj' && f.t > f.mv.s && f.mod.shield }); }
+  for (const f of G.F) { if (f.gs) { f.gs *= .8; if (Math.abs(f.gs) < .004) f.gs = 0; } const kedip = f.flash > 0 ? [1, .95, .85, f.flash > 3 ? .34 : .15] : f.st == 'hit' && f.beku && f.t < f.stun - 6 ? f.beku == 2 ? [1, 1, 1, .5 * (1 - f.t / f.stun)] : [1, .08, .05, .3] : f.st == 'lock' && G.t % 6 < 3 && G.prj.some(p => p.k == 'kabel' && p.kena) ? [.45, .8, 1, .5] : f.st == 'rise' && f.t % 6 < 3 ? [1, 1, 1, .25] : null, gt = (f.gs || 0) + (f.flash > 0 && G.stop > 0 ? (G.stop % 2 ? .025 : -.025) : 0); const mt = f.st == 'atk' && f.mv.motor && f.t > 3 && f.t < f.mv.s + f.mv.a + (f.rem > G.t ? 15 : 8), ptr = f.st == 'atk' && f.mv.putar && f.t >= f.mv.s - 6 && f.t < f.mv.s + f.mv.a ? (f.t - f.mv.s + 6) / (f.mv.a + 6) * Math.PI * 4 : RANGKAI.putar(f); gambarUlti(f); RANGKAI.gambar(f); bintangPusing(f); f.sk = lerp(f.sk || 1, skala(f), .16); if (mt) motor(f, f.x + gt); const sri = SRIKANDI.aktif(f); gambarPetarung(sri ? SRIKANDI.mod(f) : f.mod, f.pose, f.x + gt, f.y, f.side ? .03 : -.03, f.face, { t: G.t, st: f.st, vx: lajuTampak(f), bidik: sri ? -SRIKANDI.sudut(f) : 0, tarik: sri ? SRIKANDI.tarik(SRIKANDI.cari(f)) : 0, noW: mt || f.st == 'atk' && f.mv.tarik && f.t > 5 && f.t < f.mv.s + f.mv.a + 12, still: mt, naik: mt, spin: ptr, scale: sri ? 1.22 : Math.abs(f.sk - 1) > .01 ? f.sk : 0, flash: kedip, noS: f.st == 'atk' && f.mn == 'proj' && f.t > f.mv.s && f.mod.shield }); }
   for (const f of G.F) if (f.st == 'atk') { const m = f.mv; if (m.special) JURUS.gambar(f); if (m.obat && f.t > 6 && f.t < m.s + 14) R.draw(PROJ.p3k.m, mul(T(f.x + f.face * .5, f.t < m.s * .55 ? 1.15 : 1.62, .05), RY(-.3 * f.face)), { out: .007 }); if (m.lampu && f.t > 6 && f.t < m.s + 16) R.draw(PROJ.lampu.m, mul(T(f.x + f.face * .72, 1.5, .1), S(Math.min(1, (f.t - 6) / 6))), { out: .008 }); }
   for (const f of G.F) if (f.st == 'hit' && f.beku == 2) R.draw(PROJ.bidik.m, mul(T(f.x, 1, .45), S(1 + Math.max(0, 6 - f.t) * .07)), { noSh: 1 }); // bingkai bidik kamera [kominfo]
   for (const p of G.prj) { if (GB[p.k]) { GB[p.k](p); continue; } const m = PROJ[p.k]; if (p.k == 'barisan') { const g = model(1), S = SETS; for (let i = 0; i < 4; i++) { const a = p.r * .42 + i * 1.6, c = Math.cos(a), s = Math.sin(a); gambarPetarung(g, { ...G0, ...S.rush[1], free: 0, h: [.1, .78, 0], LF: [.05 + c * .42, Math.max(0, -s) * .28, -.12], RF: [.05 - c * .42, Math.max(0, s) * .28, .14] }, p.x + p.f * (1.25 - i * .85), 0, i % 2 ? -.95 : -.6, p.f, { t: G.t }); } continue; } if (!m) continue; if (p.mob) { R.draw(m.m, mul(T(p.x, Math.abs(Math.sin(p.r * .5)) * .025, m.z), S(p.f, 1, 1)), { out: .01 }); const B = mul(T(p.x, 0, m.z), S(p.f, 1, 1)); if (m.roda) gambarRoda(B, m.roda, p.x * p.f); if (m.sirene) gambarSirene(mul(B, T(0, Math.abs(Math.sin(p.r * .5)) * .025, 0)), m.sirene); continue; } if (m.tex) { R.board(m.tex[p.n], [p.x, p.y - .3 + Math.sin(p.r * .3) * .03, .12], .46 * (.72 + .28 * Math.cos(p.r * .25)), .61); continue; } const r = m.dir ? (p.rain ? RZ(Math.PI) : RZ(-p.f * Math.PI / 2)) : m.flat ? mul(RX(Math.PI / 2), RY(p.r * m.spin)) : RZ(-p.f * p.r * m.spin); R.draw(m.m, mul(T(p.x, p.y, 0), r, S(p.uk || 1, p.uk || 1, p.uk || 1), T(0, m.oy || 0, 0)), { out: .007 }); }
