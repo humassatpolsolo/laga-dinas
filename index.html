@@ -2752,11 +2752,11 @@ const KANTOR = {
     for (const x of [-1.6, -.96, -.34, .34, .96, 1.6]) { m.col('#6e3d1c').add(Geo.cyl(.075, .065, 1.34, 8), T(x, .24, .56)); m.col('#e0b04a', .15).add(Geo.cyl(.1, .1, .07, 8), T(x, .24, .56)).add(Geo.cyl(.1, .1, .08, 8), T(x, 1.44, .56)); } m.col('#6e3d1c'); bk_(m, 3.8, .16, 1.5, 0, 1.62, 0, 0, .01); m.col('#e0b04a', .15); bk_(m, 3.84, .035, 1.54, 0, 1.55, 0, 0, .004);
     m.col('#1f3f7a'); bk_(m, 1.9, .34, .06, 0, 1.5, .8, 0, .02); K.tulis(m, 'BALAI KOTA', '#f2c83a', 0, 1.5, 1.7, .27, .835, '#1f3f7a'); PROJ.bkBadan = { m: m.done() };
     m = N(); K.atap(m, 4.5, 2.1, 2.5, 1.15, .46, 4, 0); K.atap(m, 2.1, .95, 1.25, .3, .72, 5, .46); m.col('#7a3620'); bk_(m, 1.34, .09, .34, 0, 1.2, 0, 0, .02); m.col('#e0b04a', .2).add(Geo.lathe([[.09, 0], [.12, .08], [.05, .16], [.07, .22], [0, .36]], 10), T(0, 1.24, 0)); for (const s of sisi) m.add(Geo.lathe([[.05, 0], [.07, .05], [0, .2]], 8), T(s * .6, 1.24, 0)); PROJ.bkAtap = { m: m.done() };
-    m = N(); m.col('#f4f1e8'); bk_(m, 1.2, 1.15, 1.0, 0, .58, 0, 0, .02); m.col('#d8d2c2'); bk_(m, 1.26, .12, 1.06, 0, .06, 0, 0, .01); m.col('#5a3218'); for (const s of sisi) bk_(m, .36, .56, .04, s * .28, .66, .5, 0, .01); m.col('#ffdf8a', .7); for (const s of sisi) bk_(m, .26, .46, .05, s * .28, .66, .5, 0, .01); K.atap(m, 1.56, 1.36, .5, .1, .5, 4, 1.15); PROJ.bkSayap = { m: m.done() };
+    m = N(); m.col('#bdb39b'); bk_(m, 1.2, 1.15, 1.0, 0, .58, 0, 0, .02); m.col('#d8d2c2'); bk_(m, 1.26, .12, 1.06, 0, .06, 0, 0, .01); m.col('#5a3218'); for (const s of sisi) bk_(m, .36, .56, .04, s * .28, .66, .5, 0, .01); m.col('#ffdf8a', .7); for (const s of sisi) bk_(m, .26, .46, .05, s * .28, .66, .5, 0, .01); K.atap(m, 1.56, 1.36, .5, .1, .5, 4, 1.15); PROJ.bkSayap = { m: m.done() };
     K.robot = K.bangunRobot();
   },
   bangunRobot() { // robot Balai Kota: kepala beratap joglo, bahu limasan, lengan dan kaki dari tiang pendapa
-    const N = () => { const m = new Mesh(); m.jt = .04; return m; }, K = KANTOR, W = { putih: '#d9d4c4', batu: '#b3ab98', kayu: '#6e3d1c', tua: '#47260f', emas: '#e0b04a', biru: '#1f3f7a', besi: '#50545b', nyala: '#ffcf5a' }, b = (m, w, ...a) => { m.col(w); bk_(m, ...a); }, c = (m, w, r0, r1, h, y, x = 0, z = 0, n = 10) => m.col(w).add(Geo.cyl(r0, r1, h, n), T(x, y, z)), sisi = [-1, 1], p2 = Math.PI / 2, o = { d: { look: {} }, c: { bulk: 1.38, hs: 1, kaki: 1, skalaKepala: 1.1 }, putar: 0 }; let m;
+    const N = () => { const m = new Mesh(); m.jt = .04; return m; }, K = KANTOR, W = { putih: '#b9ae95', batu: '#8f8570', kayu: '#6e3d1c', tua: '#47260f', emas: '#e0b04a', biru: '#1f3f7a', besi: '#50545b', nyala: '#ffcf5a' }, b = (m, w, ...a) => { m.col(w); bk_(m, ...a); }, c = (m, w, r0, r1, h, y, x = 0, z = 0, n = 10) => m.col(w).add(Geo.cyl(r0, r1, h, n), T(x, y, z)), sisi = [-1, 1], p2 = Math.PI / 2, o = { d: { look: {} }, c: { bulk: 1.38, hs: 1, kaki: 1, skalaKepala: 1.1 }, putar: 0 }; let m;
     // dada: muka pendapa dengan papan nama
     m = N(); b(m, W.putih, .4, .34, .54, 0, .33, 0, 0, .02); b(m, W.tua, .03, .2, .46, .2, .29, 0, 0, .006); m.col(W.nyala, .8); for (const z of [-.13, 0, .13]) bk_(m, .035, .13, .07, .202, .27, z, 0, .006); for (const z of [-.235, -.085, .085, .235]) { c(m, W.kayu, .024, .021, .22, .18, .235, z, 8); c(m, W.emas, .031, .031, .022, .18, .235, z, 8); c(m, W.emas, .031, .031, .022, .385, .235, z, 8); }
     b(m, W.biru, .05, .085, .5, .235, .45, 0, 0, .01); tempelTulis(m, 'BALAI KOTA', '#f2c83a', (u, v) => [.2635, .45 + (v - .5) * .075, -(u - .5) * .47], [1, 0, 0], W.biru); b(m, W.batu, .12, .04, .56, .2, .165, 0, 0, .006); b(m, W.batu, .07, .035, .6, .25, .13, 0, 0, .006); for (let i = 0; i < 3; i++) b(m, i % 2 ? W.kayu : W.besi, .24 - i * .01, .05, .24 + i * .05, 0, .0 + i * .055, 0, 0, .012); b(m, W.emas, .42, .025, .56, 0, .505, 0, 0, .006); b(m, W.batu, .16, .3, .4, -.23, .33, 0, 0, .02); c(m, W.besi, .065, .06, .08, .5); o.chest = m.done();
@@ -2899,6 +2899,108 @@ GB.balaikota = p => {
     else { d.moves.proj = mv(13, 10, 19, 0, nol, { special: 1, aksi: 'sorot' }); d.moves.portal = mv(10, 2, 32, 0, nol, { special: 1, aksi: 'portal' }); }
   }
 }
+
+/* =====================================================================
+   ULTI PAMDAL: ROBOT BALAI KOTA
+   Gedung bangkit, dirakit bagian demi bagian menjadi robot, lalu tiga serangan:
+   tinju hantam, pukulan angkat, lompat hantam. Gerak dihitung murni dari p.r
+   (tanpa angka acak di gambar), jadi aman untuk main online.
+   ===================================================================== */
+const ROBOT_BK = {
+  UK: 1.9, HIDUP: 216, // ukuran robot; umur benda
+  KAKI: 27, DADA: 50, LENGAN: 54, KEPALA: 60, SIAP: 73, // saat bagian robot terpasang
+  PUKUL: [[93, 46], [121, 56], [158, 150]], LOMPAT: 134, TENGGELAM: 194,
+  kunci: null, tahap: [],
+  bangun() {
+    const N = () => { const m = new Mesh(); m.jt = .03; return m; }, K = KANTOR, sisi = [-1, 1], TAU2 = Math.PI * 2; let m;
+    // potongan gedung: badan, tiang, atap bawah, atap joglo
+    m = N(); m.col('#9d9480'); bk_(m, 4.0, .12, 1.7, 0, .06, 0, 0, .01); m.col('#bdb39b'); bk_(m, 3.7, .12, 1.46, 0, .18, 0, 0, .01); bk_(m, 3.4, 1.4, .1, 0, .92, -.5, 0, .01); m.col('#5a3218'); for (const x of [-1.12, 0, 1.12]) bk_(m, .6, 1.0, .06, x, .75, -.44, 0, .01); m.col('#ffdf8a', .7); for (const x of [-1.12, 0, 1.12]) for (const s of sisi) bk_(m, .2, .62, .05, x + s * .14, .84, -.42, 0, .01);
+    m.col('#6e3d1c'); bk_(m, 3.8, .16, 1.5, 0, 1.62, 0, 0, .01); m.col('#e0b04a', .15); bk_(m, 3.84, .035, 1.54, 0, 1.55, 0, 0, .004); m.col('#1f3f7a'); bk_(m, 1.9, .34, .06, 0, 1.5, .8, 0, .02); K.tulis(m, 'BALAI KOTA', '#f2c83a', 0, 1.5, 1.7, .27, .835, '#1f3f7a'); PROJ.rbBadan = { m: m.done() };
+    m = N(); m.col('#6e3d1c').add(Geo.cyl(.075, .065, 1.34, 8), T(0, -.67, 0)); m.col('#e0b04a', .15).add(Geo.cyl(.1, .1, .07, 8), T(0, -.67, 0)).add(Geo.cyl(.1, .1, .08, 8), T(0, .53, 0)); PROJ.rbTiang = { m: m.done() };
+    m = N(); K.atap(m, 4.5, 2.1, 2.3, 1.05, .46, 4, 0); PROJ.rbAtapB = { m: m.done() };
+    m = N(); K.atap(m, 2.1, .95, 1.25, .3, .72, 5, 0); m.col('#7a3620'); bk_(m, 1.34, .09, .34, 0, .74, 0, 0, .02); m.col('#e0b04a', .2).add(Geo.lathe([[.09, 0], [.12, .08], [.05, .16], [.07, .22], [0, .36]], 10), T(0, .78, 0)); for (const s of sisi) m.add(Geo.lathe([[.05, 0], [.07, .05], [0, .2]], 8), T(s * .6, .78, 0)); PROJ.rbAtapA = { m: m.done() };
+    // bekas hantaman: retakan tanah bercabang, pecahan lantai, gelang debu, jejak ayunan
+    const acak = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+    m = N(); m.jt = 0; m.col('#2b211b'); for (let i = 0; i < 9; i++) { let a = i / 9 * TAU2 + (acak(i, 1) - .5) * .4, x = 0, z = 0, w = .25; for (let j = 0; j < 4; j++) { const L = .24 + acak(i, j + 2) * .2, b = a + (acak(i, j + 7) - .5) * 1.1; m.add(Geo.box(L * 1.1, .008, w, .001), mul(T(x + Math.cos(b) * L / 2, 0, z + Math.sin(b) * L / 2), RY(-b))); x += Math.cos(b) * L; z += Math.sin(b) * L; w *= .66; } } m.add(Geo.cyl(.24, .24, .008, 9), T(0, -.004, 0)); PROJ.rbRetak = { m: m.done() };
+    m = N(); m.col('#b8a48a'); bk_(m, .26, .13, .2, 0, 0, 0, RZ(.3), .01); m.col('#8d7a64'); bk_(m, .2, .1, .16, .05, -.05, .02, RY(.6), .01); PROJ.rbBatu = { m: m.done() };
+    m = N(); m.jt = 0; m.col('#ffe9bd', .9).add(Geo.lathe([[.86, 0], [.96, .1], [1, 0]], 30)); PROJ.rbGelang = { m: m.done() };
+    m = N(); m.jt = 0; m.col('#ffd98a', 1).add(Geo.cyl(.5, .5, 1, 10)); PROJ.rbJejak = { m: m.done() };
+    m = N(); m.col('#d9d4c4'); bk_(m, .001, .001, .001, 0, 0, 0, 0, .0001); const kosong = m.done();
+    // kepalan lebih besar supaya pukulan terasa berat
+    const B = K.robot; m = N(); m.jt = .04; m.col('#8f8570'); bk_(m, .23, .2, .25, .01, .09, 0, 0, .035); m.col('#b9ae95'); for (let i = 0; i < 4; i++) bk_(m, .08, .11, .055, .115, .125, -.09 + i * .06, 0, .012); m.col('#8f8570'); bk_(m, .1, .065, .07, .09, .04, .12, 0, .014); m.col('#e0b04a', .15); bk_(m, .245, .03, .265, .01, 0, 0, 0, .006); B.hand = m.done();
+    const t0 = { ...B, chest: kosong, head: kosong, uarm: kosong, farm: kosong, hand: kosong, lampir: [] }, t1 = { ...t0, chest: B.chest }, t2 = { ...B, head: kosong }; this.tahap = [t0, t1, t2, B]; this.susunKunci();
+  },
+  susunKunci() {
+    const q = o => P({ free: 1, hd: 0, ...o }), F = (a, b, z = .22) => ({ LF: [a, 0, -z], RF: [b, 0, z] });
+    const jongkok = q({ h: [0, .36, 0], l: .5, t: .1, LH: [.34, .3, -.34], RH: [.34, .3, .34], ...F(.14, -.14, .26) }), tegak = q({ h: [0, .84, 0], l: .02, t: .1, LH: [.16, .5, -.46], RH: [.16, .5, .46], ...F(.16, -.16, .24) }),
+      gagah = q({ h: [0, .86, 0], l: -.16, t: 1.1, hd: -.2, LH: [.12, 1.42, -.52], RH: [.12, 1.42, .52], ...F(.22, -.22, .24) }), siaga = q({ h: [0, .76, 0], l: .2, t: .5, LH: [.42, .98, -.3], RH: [.26, .9, .42], ...F(.28, -.28) });
+    const a1 = q({ h: [-.2, .74, 0], l: -.28, t: 1.5, hd: .1, LH: [.4, 1.12, -.2], RH: [-.5, 1.36, .3], ...F(.3, -.36) }), a1b = { ...a1, h: [-.24, .72, 0], l: -.34, RH: [-.56, 1.34, .3] }, p1 = q({ h: [.36, .6, 0], l: .62, t: -.8, hd: -.25, LH: [-.1, .92, -.46], RH: [.96, .56, .02], ...F(.64, -.5), fR: -.7 }), p1b = { ...p1, h: [.33, .63, 0], l: .56, RH: [.92, .6, .03] };
+    const a2 = q({ h: [-.04, .5, 0], l: .42, t: -1.3, hd: -.2, LH: [-.4, .34, -.34], RH: [.42, .92, .3], ...F(.34, -.34) }), a2b = { ...a2, h: [-.06, .46, 0], LH: [-.46, .3, -.32] }, p2 = q({ h: [.24, .68, 0], l: .2, t: .5, LH: [.74, .66, -.06], RH: [.0, .9, .44], ...F(.44, -.38), fR: -.5 }), p2b = q({ h: [.22, .92, 0], l: -.2, t: 1.3, hd: -.35, LH: [.5, 1.84, -.06], RH: [-.16, .86, .44], ...F(.4, -.32), fR: -.7 });
+    const a3 = q({ h: [-.06, .42, 0], l: .74, t: .1, hd: -.3, LH: [-.42, .56, -.34], RH: [-.42, .56, .34], ...F(.16, -.2) }), udara = q({ h: [0, .86, 0], l: -.3, t: 1.0, hd: .1, LH: [-.24, 1.72, -.1], RH: [-.24, 1.72, .1], LF: [.22, .34, -.18], RF: [-.34, .3, .18], fL: -.3, fR: -.9 }), p3 = q({ h: [.16, .44, 0], l: .9, t: .75, hd: -.45, LH: [.82, .16, -.12], RH: [.82, .16, .12], ...F(.34, -.5, .26), fR: -.8 }), p3b = { ...p3, h: [.14, .48, 0], l: .84 };
+    this.kunci = [[0, jongkok], [this.KAKI, jongkok], [46, tegak, 's'], [58, tegak, 's'], [60, { ...tegak, h: [0, .78, 0] }, 'o'], [67, gagah, 'o'], [this.SIAP, gagah, 's'], [84, a1, 's'], [89, a1b, 'o'], [93, p1, 'i'], [100, p1b, 'o'], [111, a2, 's'], [116, a2b, 'o'], [121, p2, 'i'], [125, p2b, 'o'], [128, p2b, 's'], [this.LOMPAT - 1, a3, 's'], [143, udara, 'o'], [153, udara, 's'], [158, p3, 'i'], [176, p3b, 'o'], [188, siaga, 's'], [this.TENGGELAM, siaga, 's'], [206, jongkok, 's'], [240, jongkok, 's']];
+  },
+  pose(t, jln) {
+    const A = this.kunci; let i = 0; while (i < A.length - 2 && t >= A[i + 1][0]) i++; const [a, x] = A[i], [b, y, e] = A[i + 1], u = clamp((t - a) / (b - a), 0, 1), q = campur(x, y, e == 'i' ? u * u * u : e == 'o' ? 1 - (1 - u) * (1 - u) * (1 - u) : u * u * (3 - 2 * u));
+    if (jln !== undefined && t > this.SIAP && t < 90) { const c = Math.cos(jln * 3.2), s = Math.sin(jln * 3.2); q.LF = [q.LF[0] + c * .16, Math.max(0, -s) * .2, q.LF[2]]; q.RF = [q.RF[0] - c * .16, Math.max(0, s) * .2, q.RF[2]]; }
+    return q;
+  },
+  tinggi(t) { const a = this.LOMPAT, b = this.PUKUL[2][0]; if (t <= a || t >= b) return 0; const u = (t - a) / (b - a); return 1.35 * (u < .6 ? 1 - (1 - u / .6) ** 2 : 1 - ((u - .6) / .4) ** 2); },
+  kepal(q, side) { // letak kepalan, dihitung dengan sendi yang sama seperti gambarnya
+    const C = mul(T(...q.h), RZ(-q.l), RX(q.r), RY(-q.t)), s = M.pt(C, [0, .415, side * .19 * 1.38 * 1.08]), [e, a] = ik(s, side < 0 ? q.LH : q.RH, .27, .27, [-.55, -1, side * .75]); return V.add(a, V.mul(V.norm(V.sub(a, e)), .1));
+  },
+  pecahan(x, n, kuat) { debu(x - .5, n); debu(x + .5, n); for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; partikel({ x: x + s * rnd(.2, .9), y: .15, z: rnd(-.2, .5), vx: s * rnd(1.5, 4.5) * kuat, vy: rnd(.2, 1.4), c: [.84, .76, .64], s0: .25, s1: .95 * kuat, max: 34, cell: 3, a: .5, rot: rnd(0, 6) }); } }
+};
+{ const b = KANTOR.bangun; KANTOR.bangun = function () { b.call(this); ROBOT_BK.bangun(); }; }
+Object.assign(SUARA_TAMBAH, {
+  rakit: (S_, t) => { S_.nois(t, .06, 2600, 700, .7, 2); S_.nada(t, .16, 210, 120, .5, 'square'); S_.nada(t + .05, .2, 980, 940, .12, 'triangle'); },
+  langkahB: (S_, t) => { S_.nois(t, .16, 240, 60, .8, .6); S_.nada(t, .14, 74, 44, .6, 'sine'); },
+  ayunR: (S_, t) => { S_.nois(t, .3, 260, 1500, .55, 1); S_.nada(t, .28, 70, 150, .3, 'sawtooth'); },
+  hantamR: (S_, t) => { S_.nois(t, .5, 900, 50, 1, .5); S_.nada(t, .55, 110, 32, .95, 'sine'); S_.nois(t + .08, .5, 1800, 300, .3, 1); }
+});
+SUP.balaikota = (f, o) => { if (f.t == 1) { o = o || G.F[1 - f.side]; G.prj.push({ o: f, k: 'balaikota', ent: 1, tinggi: 1, x: clamp(o.x - f.face * 1.9, -BATAS, BATAS), y: 0, vx: 0, vy: 0, r: 0, jln: 0, x1: 0, x3: 0, life: ROBOT_BK.HIDUP, f: f.face }); SUARA.main('batuB'); } if (f.t < 36) f.inv = 5; if (f.t > 62) set(f, 'idle'); };
+ENT.balaikota = (p, o) => {
+  const t = p.r, K = ROBOT_BK, f = p.o, J = K.PUKUL; p.y = K.tinggi(t);
+  if (t <= 22) { G.shake = Math.max(G.shake, 5); debu(p.x + rnd(-2, 2), 2); if (t == 22) { SUARA.main('jatuh'); G.shake = 14; K.pecahan(p.x, 8, .8); } return; }
+  if (t == K.KAKI) { p.f = o.x >= p.x ? 1 : -1; SUARA.main('raksasa'); G.shake = 9; K.pecahan(p.x, 6, .7); } if (t > K.KAKI && t < 46 && t % 4 == 0) debu(p.x + rnd(-1.2, 1.2), 3);
+  for (const [s, y] of [[K.DADA, 2.1], [K.LENGAN, 2.3], [K.KEPALA, 2.9]]) if (t == s) { SUARA.main('rakit'); G.shake = Math.max(G.shake, s == K.KEPALA ? 13 : 7); cahaya(p.x, y, [1, .8, .35], s == K.KEPALA ? 22 : 12, 4); partikel({ x: p.x, y, z: .5, c: [1, .8, .45], s0: .2, s1: s == K.KEPALA ? 1.1 : .7, max: 11, cell: 2, add: 1, a: .3 }); }
+  if (t == 65) { SUARA.main('raksasa'); G.shake = 12; K.pecahan(p.x, 5, .9); G.arena.sorak = 1; } if (t < K.SIAP) return;
+  // mendekat sambil mengambil ancang-ancang
+  const dx = o.x - p.x, geser = (jauh, v) => { p.f = dx >= 0 ? 1 : -1; const g = clamp(Math.abs(dx) - jauh, -v * .6, v); if (Math.abs(g) < .012) return; const l = p.jln; p.x = clamp(p.x + p.f * g, -BATAS, BATAS); p.jln += g; if (Math.floor(l * 1.02) != Math.floor(p.jln * 1.02)) { SUARA.main('langkahB'); G.shake = Math.max(G.shake, 5); debu(p.x, 5); } };
+  if (t < 89) geser(1.72, .085); else if (t > 103 && t < 115) geser(1.35, .06); else if (t >= K.LOMPAT && t < 152) { const g = clamp(o.x - p.f * 1.5 - p.x, -.13, .13); p.x = clamp(p.x + g, -BATAS, BATAS); } else if (t == 131) p.f = dx >= 0 ? 1 : -1;
+  if (t == 90 || t == 117 || t == 154) SUARA.main('ayunR'); if (t == K.LOMPAT) { SUARA.main('langkahB'); K.pecahan(p.x, 7, 1); G.shake = 9; }
+  const kena = (d, a, b, tg, h) => { const q = (o.x - p.x) * p.f; if (q > a && q < b && o.y < tg) pukul(f, o, { d: d * f.d.pw, sup: 1, proj: 1, heavy: 1, dir: p.f, x: o.x - p.f * .2, y: o.y + 1.1, ...h }); };
+  if (t == J[0][0]) { p.x1 = p.x + p.f * 1.85; SUARA.main('hantamR'); G.shake = 12; K.pecahan(p.x1, 7, .9); kena(J[0][1], -.5, 2.6, 1.7, { hs: 48, bs: 36, kb: 1.2, stop: 10 }); }
+  if (t == J[1][0]) { G.shake = 9; for (let i = 0; i < 12; i++) partikel({ x: p.x + p.f * rnd(1, 1.7), y: rnd(.3, 2.4), z: .3, vx: p.f * rnd(0, 1.5), vy: rnd(3, 8), g: 5, c: i % 2 ? [1, .85, .5] : [.86, .78, .66], s0: .16, s1: .04, max: 26, cell: i % 2 ? 1 : 3, add: i % 2, a: .8 }); kena(J[1][1], -.5, 2.3, 2.2, { hs: 50, bs: 42, kb: .7, launch: 5.9, stop: 11 }); }
+  if (t == J[2][0]) { p.x3 = p.x + p.f * 1.5; SUARA.main('hantamR'); SUARA.main('ledak'); G.shake = 26; G.kilat = G.t; K.pecahan(p.x3, 14, 1.5); partikel({ x: p.x3, y: .3, z: .4, c: [1, .85, .5], s0: .5, s1: 3.4, max: 24, cell: 2, add: 1, a: .7 }); kena(J[2][1], -.3, 3.1, 2.7, { hs: 30, bs: 22, kb: 4.5, launch: 6.6, stop: 16 }); }
+  if (t >= K.TENGGELAM) { G.shake = Math.max(G.shake, 4); if (t % 2) debu(p.x + rnd(-1.1, 1.1), 3); if (t == K.TENGGELAM) SUARA.main('batuB'); }
+};
+GB.balaikota = p => {
+  const q0 = R.q.length, t = p.r, K = ROBOT_BK, U = K.UK, hal = (a, b) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, q = K.pose(t, p.jln), turun = hal(K.TENGGELAM + 4, K.HIDUP - 1), Z = lerp(-1.5, -.42, hal(30, 62)), p2 = Math.PI / 2;
+  const n = clamp(t / 22, 0, 1), naik = -(1 - n * (2 - n)) * 3.5 + (t < 22 ? Math.sin(t * 1.9) * .025 : 0);
+  // titik sendi robot di dunia, dipakai sebagai tujuan potongan gedung
+  const wx = a => p.x + p.f * a * U, leher = [wx(q.h[0] + .51 * Math.sin(q.l)), (q.h[1] + .51 * Math.cos(q.l)) * U], dada = [wx(q.h[0] + .3 * Math.sin(q.l)), (q.h[1] + .3 * Math.cos(q.l)) * U];
+  const bd = hal(K.KAKI, 46), ps = hal(38, K.DADA), ps2 = hal(40, K.LENGAN), kl = t > K.KAKI && t < 34 ? { flash: [1, .85, .5, .2] } : {}, getar = t > 22 && t < K.KAKI + 4 ? Math.sin(t * 2.3) * .03 : 0;
+  if (t < K.KEPALA) {
+    const s0 = .92, angkat = Math.max(0, (q.h[1] - .36) * U * 1.02), y0 = naik + angkat;
+    if (t < K.DADA) { const s = lerp(s0, .27, ps), y = lerp(y0 + .95 * s0, dada[1], ps); R.draw(PROJ.rbBadan.m, mul(T(lerp(p.x, dada[0], ps) + getar, y, Z), RY(p.f * p2 * ps), S(s), T(0, -.95, 0)), kl); }
+    // enam tiang lepas dari gedung, berputar, lalu menjadi lengan
+    [-1.6, -.96, -.34, .34, .96, 1.6].forEach((x, i) => { const a = 32 + Math.abs(i - 2.5) * 2, u = hal(a, K.LENGAN - 1 + (i % 2)), sd = x < 0 ? -1 : 1, lk = Math.sin(u * Math.PI); if (t >= K.LENGAN) return; R.draw(PROJ.rbTiang.m, mul(T(lerp(p.x + x * s0, p.x + sd * .12, u) + sd * lk * 1.15 + getar, lerp(y0 + .91 * s0, 2.0, u) + lk * .3, lerp(Z + .56 * s0, Z + sd * .75, u) + lk * .3), RZ(sd * u * Math.PI * 2), RX(u * .5 * sd), S(lerp(s0, .62, u))), {}); });
+    // dua sayap gedung melipat ke bahu
+    if (t < K.LENGAN) for (const s of [-1, 1]) { const u = ps2, lk = Math.sin(u * Math.PI); R.draw(PROJ.bkSayap.m, mul(T(lerp(p.x + s * 2.25, dada[0], u) + s * lk * .55 + getar, lerp(naik, dada[1] - .05, u) + lk * .5, lerp(Z - .15, Z + s * .62 * p.f, u)), RZ(-s * lk * .5), RY(p.f * p2 * u), S(lerp(.95, .36, u))), kl); }
+    // atap bawah mengatup ke dada, atap joglo melayang lalu jatuh tepat di kepala
+    if (t < K.DADA + 2) { const u = hal(34, K.DADA + 1), s = lerp(s0, .24, u); R.draw(PROJ.rbAtapB.m, mul(T(lerp(p.x, leher[0], u) + getar, lerp(y0 + 1.55, leher[1] + .05, u) + Math.sin(u * Math.PI) * .35, Z), RY(p.f * p2 * u), S(s)), kl); }
+    const u = hal(30, 44), v = clamp((t - 53) / (K.KEPALA - 53), 0, 1), s = lerp(s0, .46, hal(36, 54)), yA = lerp(lerp(y0 + 1.55 + .42, 3.75, u) + Math.sin(t * .35) * .04 * u, leher[1] + .42, v * v * v); R.draw(PROJ.rbAtapA.m, mul(T(lerp(p.x, leher[0], u) + getar, yA, Z), RY(p.f * p2 * hal(36, 56)), S(s)), kl);
+  }
+  const Y = K.tinggi(t) - turun * 4.1; if (t >= K.KAKI) { const g = t < K.DADA ? 0 : t < K.LENGAN ? 1 : t < K.KEPALA ? 2 : 3, sj = [K.KAKI, K.DADA, K.LENGAN, K.KEPALA][g], sl = Math.max(0, 1 - (t - sj) / 7), gr = g == 3 && t >= 64 && t < 74 ? Math.sin(t * 2.6) * .02 : 0; gambarPetarung(K.tahap[g], q, p.x + gr, Y, Z, p.f, { t: G.t, scale: U, still: t < K.SIAP ? 1 : 0, flash: g && sl > 0 ? [1, .8, .45, sl * .2] : 0 }); }
+  if (t < 21 || turun > 0) { const d = 1 / (G.arena.env.dark || 1); for (let i = q0; i < R.q.length; i++) R.q[i].o = { ...R.q[i].o, env: 1, tint: [d, d, d] }; } // bagian di bawah lantai tidak ikut dihitung sebagai siluet
+  // jejak ayunan kepalan
+  for (const [a, b, sd] of [[90, 96, [1]], [117, 126, [-1]], [154, 160, [-1, 1]]]) if (t >= a && t <= b + 3) for (const s of sd) { const W = i => { const e = K.kepal(K.pose(i), s); return [p.x + p.f * e[0] * U, e[1] * U + K.tinggi(i), Z + e[2] * U]; }; for (let j = 0; j < 5; j++) { const c = Math.min(t, b) - j, d = c - 1; if (d < a - 1 || t - c > 5) continue; const A = W(d), B = W(c), L = V.len(V.sub(B, A)); if (L < .03) continue; const r = .5 * (1 - (t - c) / 6); R.draw(PROJ.rbJejak.m, mul(M.basis(A, V.sub(B, A), [.01, .02, 1]), S(r, L * 1.04, r)), { al: .5 * (1 - (t - c) / 6), noSh: 1 }); } }
+  // bekas hantaman di lantai
+  const bekas = (h, x, uk, nb) => { const u = t - h; if (u < 0) return; const s = Math.min(1, .45 + u / 5) * uk, al = clamp((K.HIDUP - 4 - t) / 22, 0, 1); if (al > .01) R.draw(PROJ.rbRetak.m, mul(T(x, .012, .1), S(s, 1, s * .62)), { al: .85 * al, noSh: 1 });
+    if (u < 16) { const g = uk * (.5 + u * .17); R.draw(PROJ.rbGelang.m, mul(T(x, .03, .05), S(g, 1.6 * (1 - u / 16) + .05, g * .6)), { al: .6 * (1 - u / 16), noSh: 1 }); }
+    for (let i = 0; i < nb; i++) { const a = i * 2.4 + uk, v = (1.3 + i % 3 * .5) * uk * .045, vy = .1 + i % 4 * .022, y = Math.max(.05, .05 + vy * u * uk - .0062 * u * u), d = Math.min(u, 2 * vy * uk / .0124 + 1), c = clamp((40 - u) / 12, 0, 1); if (c > 0) R.draw(PROJ.rbBatu.m, mul(T(x + Math.cos(a) * (.25 + v * d), y, .1 + Math.sin(a) * (.2 + v * d * .5)), RZ(d * .3 + i), RY(i), S((.55 + i % 3 * .25) * c)), {}); } };
+  if (t >= K.PUKUL[0][0]) bekas(K.PUKUL[0][0], p.x1, .8, 5); if (t >= K.PUKUL[2][0]) bekas(K.PUKUL[2][0], p.x3, 1.65, 10);
+};
 </script><script>
 /* OPD RAMPAGE - empat arena bertema Kota Solo */
 'use strict';
@@ -3187,7 +3289,7 @@ SENTUH.mulai();
    Bila jaringan memblokirnya, pesan lewat jalur cadangan (class Relai di bawah). */
 'use strict';
 const NET = {
-  VERSI: 10, TEBAK: 14, ulangi: false, CADANGAN: ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], relai: [], PUSTAKA: 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SRI: 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR',
+  VERSI: 11, TEBAK: 14, ulangi: false, CADANGAN: ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], relai: [], PUSTAKA: 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', SRI: 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR',
   HURUF: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', KUNCI: 'lrudabces',
   peer: null, kon: null, sisi: 0, kode: '', nomor: 0, fr: 0, tunda: 4, benih: 1, lokal: {}, jauh: {}, ping: 0, siapUlang: [0, 0], macet: 0, cek: {},
   aktif() { return G.mode == 'net' && !!this.kon; },
@@ -3650,7 +3752,7 @@ function kamera() {
   const c = G.cam; let eye, at, fov = .6, k = .12; const asp = LAYAR.w / LAYAR.h, ls = Math.max(1, 1.62 / asp);
   if (G.scr == 'pilih') { const pd = LAYAR.h <= 560, vh = pd ? 4.2 : 4.15, y = vh * (pd ? .05 : .075); eye = [0, y + .35, vh / .619 * ls]; at = [0, y, 0]; k = 1; } else { const [a, b] = G.F, dx = Math.abs(a.x - b.x), mx = (a.x + b.x) / 2, my = Math.max(a.y, b.y), d = clamp(4.15 + dx * .72, 5.1, 9.2) * ls + (a.big || b.big ? 1.6 : 0) - (G.F.some(f => f.st == 'atk' && f.mv.rangkai && f.mv.lanjut) ? .9 : 0); eye = [mx * .94, 1.32 + d * .045 + my * .25, d]; at = [mx, 1.12 + (a.big || b.big ? .32 : 0) + my * .3 + (d - 5) * .05, 0];
     if (G.demo) { const s = Math.sin(G.t * .004) * 1.3; at[0] -= d * .2; eye[0] += s - d * .2; }
-    const tg = G.prj.some(p => p.tinggi); if (tg && G.scr != 'pilih') { eye[1] += .35; eye[2] += 2; at[1] += .55; }
+    const tg = G.prj.some(p => p.tinggi); if (tg && G.scr != 'pilih') { eye[1] += .35; eye[2] += 2; at[1] += .55; if (G.prj.some(p => p.k == 'balaikota' && p.r < 190)) { eye[2] += 1.1; at[1] += .3; } }
     if (G.cine) { const f = G.cine.f, s = G.cine.t / 52; eye = [f.x + f.face * (1.9 - s * .6), 1.15 + s * .3, 3 + s * .5]; at = [f.x + f.face * .18, 1.3, 0]; k = .3; } else if (G.fase == 'ko' && G.pmn >= 0 && G.ft > 85) { const f = G.F[G.pmn], q = GAYA_MENANG != 'spanduk'; eye = [q ? f.x - .75 : f.x + f.face * .9, 1.3, 4.1 * ls]; at = [q ? f.x - 1.05 : f.x, q ? 1.12 : .82, 0]; k = q ? .09 : .05; } else if (G.fase == 'akhir') { const f = G.F[Math.max(0, G.pmn)]; eye = [f.x + f.face * .9, 1.3, 4.1 * ls]; at = [f.x - .9, 1.12, 0]; k = .05; } }
   c.eye = V.lerp(c.eye, eye, k); c.at = V.lerp(c.at, at, k); c.fov = fov;
   const s = G.scr == 'laga' ? G.shake * .006 : 0, r = { eye: [c.eye[0] + rnd(-s, s), Math.max(.3, c.eye[1] + rnd(-s, s)), c.eye[2]], at: [c.at[0] + rnd(-s, s), c.at[1] + rnd(-s, s), 0], fov }; return r;
