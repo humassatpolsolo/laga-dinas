@@ -1,6 +1,6 @@
 # OPD Rampage
 
-Game bertarung satu lawan satu bertema Satpol PP dan dinas-dinas Kota Surakarta, dengan 19 petarung.
+Game bertarung satu lawan satu bertema Satpol PP dan dinas-dinas Kota Surakarta, dengan 21 petarung.
 
 Main di sini: https://humassatpolsolo.github.io/opd-rampage/
 
